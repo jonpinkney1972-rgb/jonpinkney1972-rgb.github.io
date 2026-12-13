@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lodge subscription reminder</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1520);--card:light-dark(#fff,#16212f);--ink:light-dark(#14161a,#e8edf3);--muted:light-dark(#5b6675,#9aa7b6);--navy:#0B2F6B;--blue:light-dark(#016DA0,#4fb3e3);--gold:#C9A227;--line:light-dark(#dfe5ec,#2a3746)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+header div{max-width:760px;margin:auto;padding:22px 20px}
+header h1{margin:0;font-size:30px;line-height:1.1}
+header p{margin:6px 0 0;color:#cfe0f0;font-size:15px}
+main{max-width:760px;margin:auto;padding:20px}
+.to{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin-bottom:14px}
+.to b{color:var(--muted);font-weight:normal}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:6px;padding:20px 22px;white-space:pre-wrap;font-size:16px}
+h2{font-size:17px;margin:26px 0 10px}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.btns a,.btns button{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 14px;border-radius:6px;font:bold 16px Arial,sans-serif;text-decoration:none;border:2px solid var(--navy);color:var(--navy);background:var(--card);cursor:pointer;text-align:center}
+:root[data-theme=dark] .btns a,:root[data-theme=dark] .btns button{color:#fff;border-color:var(--blue)}
+.btns a.main{background:var(--navy);color:#fff}
+.btns a:focus-visible,.btns button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+.err{background:var(--card);border:1px solid var(--line);border-left:5px solid #c00000;padding:16px 20px;border-radius:6px}
+</style>
+<header><div><h1>Subscription reminder</h1><p id="lodge">Lodge Treasurer</p></div></header>
+<main>
+  <div id="app">
+    <div class="to"><b>To</b><span id="to"></span><b>Subject</b><span id="subj"></span></div>
+    <div class="card" id="msg"></div>
+    <h2>Send it from your email</h2>
+    <div class="btns">
+      <a id="ol" class="main" href="#">Open in Outlook.com</a>
+      <a id="gm" href="#">Open in Gmail</a>
+      <a id="mt" href="#">Open in my email app</a>
+      <button id="cp" type="button">Copy the message</button>
+    </div>
+    <p class="note">Outlook.com covers live.co.uk, hotmail and outlook.com addresses. The email opens ready to go: check it and press Send. Your Sent folder keeps a dated copy as the record.</p>
+  </div>
+  <div class="err" id="bad" hidden>This page is opened from the <b>Send a reminder</b> button in the Lodge Treasurer's Workbook. Go back to the workbook and click the button again.<br><small id="dbg" style="color:var(--muted)"></small></div>
+</main>
+<script>
+{
+  const dec = s => s.replace(/-([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  const tc = s => s.replace(/\b([a-z])/g, c => c.toUpperCase());
+  const show = () => {
+    const raw = (location.hash || '').slice(1);
+    const f = raw.split(/-7C/i).map(dec);
+    // v1 | name | amount | email | year | sort | account | treasurer | lodge | number | instalments | copy-to (optional)
+    const ok = f[0].toLowerCase() === 'v1' && f.length >= 11;
+    document.getElementById('app').hidden = !ok;
+    document.getElementById('bad').hidden = ok;
+    document.getElementById('dbg').textContent = raw ? 'Link received (' + raw.length + ' characters) but it could not be read.' : 'No details reached this page.';
+    if (!ok) return;
+    let [, name, amt, email, year, sort, acct, trez, lodge, num, inst, bcc] = f;
+    bcc = (bcc || '').trim();
+    if (name === name.toLowerCase()) { name = tc(name); trez = tc(trez); lodge = tc(lodge).replace(/ Of /g, ' of '); }
+    const sur = name.includes(' ') ? name.slice(name.indexOf(' ') + 1) : name;
+    const money = '£' + Number(amt).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const subject = 'Your Lodge subscription ' + year;
+    const help = inst === '1'
+      ? 'If paying in instalments would help, or if anything is making it difficult at the moment, just let me know and we can sort something out.'
+      : 'If anything is making it difficult at the moment, just let me know and we can talk it through in confidence.';
+    const body = [
+      'Dear Brother ' + sur + ',', '',
+      'I hope this finds you and your family well.', '',
+      'Just a gentle note from the Treasurer. Our records show ' + money + ' of your ' + year + ' Lodge subscription is still to come in. I know how easily these things slip by, so please don\'t worry.', '',
+      'When convenient, you can pay by bank transfer to ' + lodge + ', sort code ' + sort + ', account ' + acct + ', reference ' + name + '. ' + help, '',
+      'If you have already paid, thank you, and please accept my apologies for troubling you.', '',
+      'Sincerely and fraternally,', trez, 'Treasurer, ' + lodge + ' Lodge No. ' + num
+    ].join('\n');
+    const e = encodeURIComponent;
+    document.getElementById('lodge').textContent = lodge + ' Lodge No. ' + num;
+    document.getElementById('to').textContent = 'Brother ' + sur + '  <' + email + '>' + (bcc ? '   (a copy goes to ' + bcc + ' for the Lodge records)' : '');
+    document.getElementById('subj').textContent = subject;
+    document.getElementById('msg').textContent = body;
+    const b1 = bcc ? '&bcc=' + e(bcc) : '';
+    document.getElementById('ol').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + e(email) + b1 + '&subject=' + e(subject) + '&body=' + e(body);
+    document.getElementById('gm').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + e(email) + b1 + '&su=' + e(subject) + '&body=' + e(body);
+    document.getElementById('mt').href = 'mailto:' + email + '?subject=' + e(subject) + b1 + '&body=' + e(body);
+    document.title = 'Reminder for Brother ' + sur;
+    const cp = document.getElementById('cp');
+    cp.onclick = () => {
+      navigator.clipboard.writeText(body).then(() => { cp.textContent = 'Copied ✓'; }, () => { cp.textContent = 'Select the message and copy it'; });
+    };
+    // put the Treasurer's usual choice first
+    let pick = null; try { pick = localStorage.getItem('lt-mail'); } catch (x) {}
+    const ids = ['ol', 'gm', 'mt'];
+    if (pick && ids.includes(pick)) ids.forEach(id => document.getElementById(id).classList.toggle('main', id === pick));
+    ids.forEach(id => { document.getElementById(id).onclick = () => { try { localStorage.setItem('lt-mail', id); } catch (x) {} }; });
+  };
+  show();
+  addEventListener('hashchange', show);
+  setTimeout(show, 400); setTimeout(show, 1500);
+}
+</script>
+</body>
+</html>
