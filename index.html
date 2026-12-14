@@ -94,9 +94,9 @@ h2{font-size:17px;margin:26px 0 10px}
         'The Lodge holds ' + money(held) + ' across its current and savings accounts, of which the Charity Fund is ' + money(charity) + '.', '',
         Number(owed) > 0 ? 'Subscriptions of ' + money(owed) + ' are still outstanding - payment details are at the foot of the report.' : 'All subscriptions for the year have been received - thank you.',
         ...sign(trez, lodge, num)].join('\n');
-      fill('Treasurer\'s Report email', lodge + ' Lodge No. ' + num, 'Your Lodge Brethren contact list (add it in Bcc)',
+      fill('Treasurer\'s Report email', lodge + ' Lodge No. ' + num, 'Your Lodge contact list (add it in Bcc)',
         lodge + ' Lodge No. ' + num + ' - Treasurer\'s Report, ' + d2, body, '', '',
-        'When the email opens: type Lodge in the Bcc box and pick your Lodge Brethren list, attach the PDF of the report, then press Send.');
+        'When the email opens: start typing your Lodge name in the Bcc box and pick your Lodge contact list, attach the PDF of the report, then press Send.');
       return true;
     },
     // yearly notice: n1|year|start|full|country|monthly|quarterly|startmonth|sort|account|treasurer|lodge|number
@@ -108,9 +108,9 @@ h2{font-size:17px;margin:26px 0 10px}
         'If it would help to spread the cost, you are very welcome to pay by standing order - ' + money(mon) + ' a month or ' + money(qtr) + ' a quarter, starting in ' + smon + '. Please let me know if you would like to do this.', '',
         'If anything is making it difficult at the moment, please speak to me in confidence.', '',
         'Thank you for your continued support of the Lodge.', ...sign(trez, lodge, num)].join('\n');
-      fill('Yearly subscription notice', lodge + ' Lodge No. ' + num, 'Your Lodge Brethren contact list (add it in Bcc)',
+      fill('Yearly subscription notice', lodge + ' Lodge No. ' + num, 'Your Lodge contact list (add it in Bcc)',
         lodge + ' Lodge No. ' + num + ' - subscriptions for ' + year, body, '', '',
-        'When the email opens: type Lodge in the Bcc box and pick your Lodge Brethren list, then press Send.');
+        'When the email opens: start typing your Lodge name in the Bcc box and pick your Lodge contact list, then press Send.');
       return true;
     }
   };
