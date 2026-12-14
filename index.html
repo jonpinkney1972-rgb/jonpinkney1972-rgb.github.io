@@ -120,12 +120,13 @@ h2{font-size:17px;margin:26px 0 10px}
     },
     // yearly notice: n1|year|start|full|country|monthly|quarterly|startmonth|sort|account|treasurer|lodge|number
     n1: f => {
-      const [, year, start, full, country, mon, qtr, smon, sort, acct, trez, lodge, num] = f;
+      const [, year, start, full, country, mon, qtr, smon, sort, acct, trez, lodge, num, resign] = f;
       const body = ['Dear Brethren,', '', 'I hope this finds you all well.', '',
         'Our new Lodge year starts on ' + start + '. The subscription for ' + year + ' is ' + money(full) + ' for full members and ' + money(country) + ' for country members.', '',
         'You can pay in one go by bank transfer to ' + lodge + ', sort code ' + sort + ', account ' + acct + ', using your first initial and surname as the reference.', '',
         'If it would help to spread the cost, you are very welcome to pay by standing order - ' + money(mon) + ' a month or ' + money(qtr) + ' a quarter, starting in ' + smon + '. Please let me know if you would like to do this.', '',
         'If anything is making it difficult at the moment, please speak to me in confidence.', '',
+        ...(resign ? ['If you are thinking of resigning at the end of the Lodge year, please tell the Secretary in writing by ' + resign + ', so the Lodge is not charged the following year\'s Grand Lodge and Province dues for you.', ''] : []),
         'Thank you for your continued support of the Lodge.', ...sign(trez, lodge, num)].join('\n');
       fill('Yearly subscription notice', lodge + ' Lodge No. ' + num, 'Your Lodge contact list (add it in Bcc)',
         lodge + ' Lodge No. ' + num + ' - subscriptions for ' + year, body, '', '',
