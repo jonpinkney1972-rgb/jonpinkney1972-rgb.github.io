@@ -99,6 +99,25 @@ h2{font-size:17px;margin:26px 0 10px}
         'When the email opens: start typing your Lodge name in the Bcc box and pick your Lodge contact list, attach the PDF of the report, then press Send.');
       return true;
     },
+    // statement: s1|name|year|due|paid|balance|count|email|sort|account|treasurer|lodge|number
+    s1: f => {
+      const [, name, year, due, paid, bal, cnt, email, sort, acct, trez, lodge, num] = f;
+      const sur = name.includes(' ') ? name.slice(name.indexOf(' ') + 1) : name;
+      const b = Number(bal);
+      const where = b > 0.005
+        ? 'Still to pay: ' + money(b) + '. When convenient, you can pay by bank transfer to ' + lodge + ', sort code ' + sort + ', account ' + acct + ', reference ' + name + '.'
+        : b < -0.005 ? 'You are ' + money(-b) + ' in credit - thank you. This will be carried forward to next year.'
+        : 'Your subscription is fully paid - thank you.';
+      const body = ['Dear Brother ' + sur + ',', '',
+        'Here is a summary of your Lodge subscription account for ' + year + ':', '',
+        '    Due for the year:   ' + money(due),
+        '    Paid so far:        ' + money(paid) + '  (' + cnt + (cnt === '1' ? ' payment)' : ' payments)'), '',
+        where, '', 'If anything doesn\'t look right, just let me know and I will check it.', ...sign(trez, lodge, num)].join('\n');
+      fill('Subscription statement', lodge + ' Lodge No. ' + num, 'Brother ' + sur + '  <' + email + '>',
+        'Your Lodge subscription account ' + year, body, email, '',
+        'The email opens ready to go: check it and press Send. Your Sent folder keeps a dated copy.');
+      return true;
+    },
     // yearly notice: n1|year|start|full|country|monthly|quarterly|startmonth|sort|account|treasurer|lodge|number
     n1: f => {
       const [, year, start, full, country, mon, qtr, smon, sort, acct, trez, lodge, num] = f;
